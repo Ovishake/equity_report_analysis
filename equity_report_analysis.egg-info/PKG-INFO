@@ -21,6 +21,8 @@ Requires-Dist: structlog
 Requires-Dist: opentelemetry-sdk
 Requires-Dist: opentelemetry-exporter-otlp-proto-http
 Requires-Dist: opentelemetry-instrumentation-fastapi
+Requires-Dist: pydantic>=2.14.4
+Requires-Dist: langfuse>=5.2.0
 Provides-Extra: dev
 Requires-Dist: pytest>=8; extra == "dev"
 Dynamic: license-file

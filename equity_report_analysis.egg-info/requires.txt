@@ -13,6 +13,8 @@ structlog
 opentelemetry-sdk
 opentelemetry-exporter-otlp-proto-http
 opentelemetry-instrumentation-fastapi
+pydantic>=2.14.4
+langfuse>=5.2.0
 
 [dev]
 pytest>=8

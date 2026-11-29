@@ -7,7 +7,9 @@ equity_report_analysis.egg-info/dependency_links.txt
 equity_report_analysis.egg-info/entry_points.txt
 equity_report_analysis.egg-info/requires.txt
 equity_report_analysis.egg-info/top_level.txt
+tests/test_models.py
 wcr/__init__.py
 wcr/cli.py
 wcr/domain.py
+wcr/models.py
 wcr/adapters/__init__.py

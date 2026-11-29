@@ -1,0 +1,42 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# uv / virtual env
+.venv/
+
+# Tests and tools
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Project data (local state, rebuild it from SEC)
+data/
+qdrant_data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Metaflow local runs
+.metaflow/
+
+# Model and embedding caches
+.cache/
+fastembed_cache/
+
+# IDE and OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
