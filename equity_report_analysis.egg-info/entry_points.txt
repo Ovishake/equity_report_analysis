@@ -1,0 +1,2 @@
+[console_scripts]
+equity-report-analysis = wcr.cli:main
