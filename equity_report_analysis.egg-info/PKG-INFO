@@ -1,0 +1,29 @@
+Metadata-Version: 2.4
+Name: equity-report-analysis
+Version: 0.1.0
+Summary: Add your description here
+Author-email: Avishek Mukherjee <avishek.nsec888@gmail.com>
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: pydantic-ai-slim[openai]==2.77.0
+Requires-Dist: pydantic-settings[yaml]
+Requires-Dist: fastapi
+Requires-Dist: uvicorn[standard]
+Requires-Dist: nicegui==4.1.0
+Requires-Dist: qdrant-client==1.20.0
+Requires-Dist: fastembed==0.9.1
+Requires-Dist: edgartools==5.61.0
+Requires-Dist: sec-parser==0.58.1
+Requires-Dist: psycopg[binary]==3.3.9
+Requires-Dist: metaflow==2.19.41
+Requires-Dist: structlog
+Requires-Dist: opentelemetry-sdk
+Requires-Dist: opentelemetry-exporter-otlp-proto-http
+Requires-Dist: opentelemetry-instrumentation-fastapi
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Dynamic: license-file
+
+# equity_report_analysis
+Personal Project comparing equity reports, Using small language model.

@@ -1,0 +1,35 @@
+[project]
+name = "equity-report-analysis"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+dependencies = [
+  "pydantic-ai-slim[openai]==2.77.0", "pydantic-settings[yaml]", "fastapi", "uvicorn[standard]",
+  "nicegui==4.1.0", "qdrant-client==1.20.0", "fastembed==0.9.1", "edgartools==5.61.0",
+  "sec-parser==0.58.1", "psycopg[binary]==3.3.9", "metaflow==2.19.41", "structlog",
+  "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http",
+  "opentelemetry-instrumentation-fastapi",
+]
+authors = [
+    { name = "Avishek Mukherjee", email = "avishek.nsec888@gmail.com" }
+]
+requires-python = ">=3.12"
+
+[project.scripts]
+# equity-report-analysis = "equity_report_analysis:main"
+equity-report-analysis = "wcr.cli:main"
+
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["wcr*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
