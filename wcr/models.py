@@ -14,6 +14,13 @@ class FilingRef(BaseModel):
     period_end: date
 
 
+class Filing10Q(BaseModel):
+    """One 10-Q with the text of each section. None = section not found."""
+    model_config = FROZEN
+    ref: FilingRef
+    sections: dict[str, str | None]
+
+
 class Candidate(BaseModel):
     """One NEW sentence and its closest OLD sentence."""
     model_config = FROZEN
@@ -41,4 +48,4 @@ class ReviewDecision(BaseModel):
     model_config = FROZEN
     candidate_id: str
     accepted: bool
-    corrected: Assessment | None = None   # set only when accepted is False
+    corrected: Assessment | None = None

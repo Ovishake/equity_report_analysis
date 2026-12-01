@@ -2,7 +2,10 @@
 # Makefile (Linux / macOS / WSL)
 UV_RUN := uv run --env-file .env
 
-.PHONY: help install test demo-sec ui flow clean
+# Read .env so make itself can see its variables (not exported: uv loads them for Python).
+-include .env
+
+.PHONY: help install test demo-sec ui flow clean check-env debug-env
 
 help:
 	@echo "install   sync dependencies"
@@ -28,4 +31,11 @@ flow:
 	$(UV_RUN) python flows/bakeoff.py run --max-workers 1
 
 clean:
-	uv run python -c "import shutil, pathlib; [shutil.rmtree(p, ignore_errors=True) for p in ['.pytest_cache', '.ruff_cache', *pathlib.Path('.').rglob('__pycache__')]]"
+	$(UV_RUN) python -c "import shutil, pathlib; [shutil.rmtree(p, ignore_errors=True) for p in ['.pytest_cache', '.ruff_cache', *pathlib.Path('.').rglob('__pycache__')]]"
+
+check-env:
+	$(UV_RUN) python -c "import os; [print(k, 'set' if os.environ.get(k) else 'MISSING') for k in ['EDGAR_IDENTITY']]"
+
+debug-env:
+	@echo file: [$(wildcard .env)]
+	@echo make sees: [$(if $(EDGAR_IDENTITY),yes,no)]
