@@ -1,7 +1,11 @@
-# Secrets
+# Secrets (never commit these; share .env.example instead)
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
 
 # Python
 __pycache__/
@@ -16,6 +20,7 @@ dist/
 # Tests and tools
 .pytest_cache/
 .coverage
+coverage.xml
 htmlcov/
 .mypy_cache/
 .ruff_cache/
@@ -23,9 +28,14 @@ htmlcov/
 # Project data (local state, rebuild it from SEC)
 data/
 qdrant_data/
+qdrant_storage/
 *.sqlite
 *.sqlite3
 *.db
+# SQLite side files (audit.sqlite writes these while it is open)
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
 
 # Metaflow local runs
 .metaflow/
@@ -33,6 +43,12 @@ qdrant_data/
 # Model and embedding caches
 .cache/
 fastembed_cache/
+
+# NiceGUI saves its local storage here
+.nicegui/
+
+# Logs
+*.log
 
 # IDE and OS
 .vscode/
