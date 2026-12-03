@@ -1,11 +1,14 @@
 # Makefile  (Windows: winget install ezwinports.make)
 # Makefile (Linux / macOS / WSL)
 UV_RUN := uv run --env-file .env
+TICKER ?= AAPL
+MODE   ?= yoy
+MODEL  ?= qwen2.5:3b
 
 # Read .env so make itself can see its variables (not exported: uv loads them for Python).
 -include .env
 
-.PHONY: help install test demo-sec ui flow clean check-env debug-env
+.PHONY: help install test demo-sec ui flow clean check-env debug-env pull run serve stop-model stop-all qdrant-up qdrant-down
 
 help:
 	@echo "install   sync dependencies"
@@ -14,6 +17,8 @@ help:
 	@echo "ui        start NiceGUI app"
 	@echo "flow      run Metaflow bake-off"
 	@echo "clean     remove caches"
+	@echo "qdrant-up   start Qdrant server (Docker)"
+	@echo "qdrant-down stop Qdrant server"
 
 install:
 	uv sync
@@ -39,3 +44,26 @@ check-env:
 debug-env:
 	@echo file: [$(wildcard .env)]
 	@echo make sees: [$(if $(EDGAR_IDENTITY),yes,no)]
+
+pull:
+	ollama pull $(MODEL)
+
+run:
+	$(UV_RUN) python -m wcr.main $(TICKER) --mode $(MODE)
+
+serve:
+	ollama serve
+
+stop-model:
+	ollama stop $(MODEL)
+
+stop-all:
+	Get-Process ollama* | Stop-Process
+
+# Qdrant server + web UI at http://localhost:6333/dashboard (needs Docker Desktop running).
+# Reuses the container if it exists, otherwise creates it. Data persists in ./qdrant_storage.
+qdrant-up:
+	docker start qdrant || docker run -d --name qdrant -p 6333:6333 -v "$(CURDIR)/qdrant_storage:/qdrant/storage" qdrant/qdrant
+
+qdrant-down:
+	docker stop qdrant

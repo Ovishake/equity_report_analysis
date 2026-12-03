@@ -38,7 +38,8 @@ class SentenceStore:
 
     def __init__(self, path: str = "qdrant_data", url: str | None = None,
                  dim: int = 384, collection: str = "sentences"):
-        self.client = QdrantClient(url=url) if url else QdrantClient(path=path)
+        # timeout: the default 5 s is too short when a low-RAM machine is swapping
+        self.client = QdrantClient(url=url, timeout=60) if url else QdrantClient(path=path)
         self.collection = collection
         if not self.client.collection_exists(collection):
             self.client.create_collection(
