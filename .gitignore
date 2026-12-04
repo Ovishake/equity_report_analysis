@@ -59,3 +59,8 @@ fastembed_cache/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Observability (Langfuse): local self-hosted Langfuse checkout/data and any exported traces
+langfuse/
+langfuse_data/
+*.traces.json

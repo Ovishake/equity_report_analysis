@@ -4,6 +4,11 @@
 
 **Input**: Feature specification from `specs/008-llm-observability/spec.md`
 
+**User input (2026-12-03 re-plan)**: "make the langfuse observability with the option to provide the
+langfuse api or related stuff at the .env". All Langfuse settings (keys, server address, and the
+SDK's own tuning variables) are read from `.env`. No setting needs a code change (SC-003). See
+[contracts/env-settings.md](./contracts/env-settings.md) and research.md R8.
+
 **User constraint** (now constitution v2.2.0, Development Workflow): keep existing code intact,
 change an existing file only to fix an error, and add features in new files. The tracing feature
 is **new files only**. The only existing file changed is listed under "Existing Files Changed".
@@ -69,7 +74,9 @@ about 75 model-call spans per run.
 
 **Gate result**: PASS, with the two deviations justified below.
 
-**Post-design re-check (after Phase 1)**: unchanged, PASS. The design adds no inheritance, no new
+**Post-design re-check (after Phase 1, incl. 2026-12-03 `.env` re-plan)**: PASS. The `.env`
+additions add no code path and no new dependency; the one new existing-file change (`.env.example`)
+is justified in Complexity Tracking. The design adds no inheritance, no new
 storage, and no network access in tests.
 
 ## Project Structure
@@ -100,11 +107,11 @@ tests/
 ├── test_tracing.py      # NEW: offline tests with an in-memory span exporter
 └── (all existing tests unchanged)
 
-.env.example             # NEW: documents the LANGFUSE_* and WCR_TRACE_* keys, with no values
+.env.example             # EXISTING: append the LANGFUSE_* and WCR_TRACE* keys, with no values
 ```
 
 **Structure Decision**: single project. New code goes in the existing `wcr/` package as two new
-modules, and new tests go in `tests/`. Nothing existing moves or changes.
+modules, and new tests go in `tests/`. Nothing existing moves. The only existing files changed are listed under "Existing Files Changed".
 
 ## Complexity Tracking
 
@@ -112,6 +119,7 @@ modules, and new tests go in `tests/`. Nothing existing moves or changes.
 |-----------|------------|-------------------------------------|
 | VI: second entry point `wcr/traced_main.py` next to `wcr/main.py` | Existing code changes only for error fixes (constitution v2.2.0), and `wcr/main.py` is the only place that builds the `Pipeline`. The launcher reuses `load_settings()` and `build()` from `wcr.main` unchanged, so object wiring still lives in one place. The launcher only wraps one object. | Editing `wcr/main.py` to call `tracing.setup()` is the clean fix, but it is a feature change, and the constitution (v2.2.0) allows edits to existing files only to fix errors. Recommended follow-up: once edits are allowed, move the two calls into `main.main()` and delete the launcher. Using a `sitecustomize.py` or `.pth` hook was rejected because it is hidden magic. |
 | VI: tracing settings come from `.env`, not `config/default.toml` | The spec and the user say "configured via .env". Keys are secrets, and `config/default.toml` is an existing file that must not change. | Adding a `[tracing]` table to `default.toml` would edit an existing file. Non-secret toggles (`WCR_TRACE_CONTENT`) stay in `.env` next to the keys, so all tracing setup is in one place. |
+| Development Workflow: append tracing keys to the existing `.env.example` | The user asked to configure Langfuse in `.env`. `.env.example` is the one tracked template that tells a developer which keys `.env` takes; leaving the keys out makes the feature undiscoverable. The change only appends lines; the `EDGAR_IDENTITY` line stays as is. | A new file such as `.env.langfuse.example` is ignored by the `.env.*` rule in `.gitignore`, so it could not be committed without editing `.gitignore` too. A template outside the root (for example `config/langfuse.env.example`) splits the `.env` docs across two files. |
 | `makefile` has no `run-traced` target | The makefile is an existing file. | The run command is documented in quickstart.md instead: `uv run --env-file .env python -m wcr.traced_main AAPL`. |
 
 ## Existing Files Changed (error fixes only)
@@ -119,6 +127,9 @@ modules, and new tests go in `tests/`. Nothing existing moves or changes.
 | File | Error | Fix |
 |------|-------|-----|
 | `tests/test_pipeline.py` | Fails at collection: `from wcr.assess import abstain` raises ImportError, because `abstain` is a static method of `LlmAssessor`. This blocks the test gate ("unit tests MUST pass before merge"). The other tests pass: 50 passed, 1 skipped. | Change the import to `from wcr.assess import LlmAssessor` and call `LlmAssessor.abstain(...)`. Fixing the test is the smaller change: the app code is correct and `wcr/assess.py` stays untouched. |
+
+| `.env.example` | Not an error: a justified deviation (see Complexity Tracking). The template lacks the keys this feature reads. | Append a commented `# Langfuse tracing (optional)` block with `LANGFUSE_PUBLIC_KEY=`, `LANGFUSE_SECRET_KEY=`, `LANGFUSE_BASE_URL=http://localhost:3000`, `WCR_TRACING=`, `WCR_TRACE_CONTENT=`. No values. Existing lines unchanged. |
+| `.gitignore` | Not an error: added on the user's request at implement time (2026-12-03). | Append an Observability block ignoring a local Langfuse checkout/data (`langfuse/`, `langfuse_data/`) and exported trace dumps (`*.traces.json`). Existing rules unchanged; `.env` and `.env.*` were already ignored. |
 
 No other existing file is changed. Moving tracing set-up into `wcr/main.py` would be cleaner, but
 it is a feature change, not an error fix, so the launcher workaround stays (see Complexity

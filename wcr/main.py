@@ -48,6 +48,10 @@ class Pipeline:
 
         new, old = self.sec.latest_pair(ticker, mode)
         candidates = self.comparer.compare(new, old)
+        # The embedder and the LLM do not fit in RAM together on a small machine: free one first.
+        release = getattr(self.comparer.embedder, "release", None)
+        if release:
+            release()
 
         results = []
         for c in candidates:

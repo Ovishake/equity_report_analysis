@@ -40,7 +40,7 @@ clean:
 	$(UV_RUN) python -c "import shutil, pathlib; [shutil.rmtree(p, ignore_errors=True) for p in ['.pytest_cache', '.ruff_cache', *pathlib.Path('.').rglob('__pycache__')]]"
 
 check-env:
-	$(UV_RUN) python -c "import os; [print(k, 'set' if os.environ.get(k) else 'MISSING') for k in ['EDGAR_IDENTITY']]"
+	$(UV_RUN) python -c "import os; [print(k, 'set' if os.environ.get(k) else 'MISSING') for k in ['EDGAR_IDENTITY', 'LANGFUSE_PUBLIC_KEY', 'LANGFUSE_SECRET_KEY', 'LANGFUSE_BASE_URL']]"
 
 debug-env:
 	@echo file: [$(wildcard .env)]
@@ -49,8 +49,11 @@ debug-env:
 pull:
 	ollama pull $(MODEL)
 
+# Runs the traced entry point: same output as wcr.main, plus Langfuse traces when the
+# LANGFUSE_* keys are in .env (no keys = no tracing). truststore makes Python use the Windows
+# certificate store, which is needed here because HTTPS is intercepted on this machine.
 run:
-	$(UV_RUN) python -m wcr.main $(TICKER) --mode $(MODE)
+	$(UV_RUN) python -c "import truststore, runpy, sys; truststore.inject_into_ssl(); sys.argv = ['wcr.traced_main', '$(TICKER)', '--mode', '$(MODE)']; runpy.run_module('wcr.traced_main', run_name='__main__')"
 
 # One command: start Qdrant, make sure the model is pulled, run the pipeline.
 # Assumes Ollama is already running (the Windows app starts it automatically).
@@ -76,3 +79,7 @@ qdrant-up:
 
 qdrant-down:
 	docker stop qdrant
+
+# Examples
+# make go TICKER=MSFT
+# make go TICKER=NVDA MODE=sequential
