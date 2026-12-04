@@ -1,0 +1,25 @@
+# Optional override: give both GUI containers the NVIDIA GPU so the hardware panel can read nvidia-smi.
+# The GUI does not compute on the GPU; Ollama on the host does. Needs Docker Desktop (WSL2) GPU support.
+services:
+  streamlit:
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+  nicegui:
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

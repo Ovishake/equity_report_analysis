@@ -2,10 +2,20 @@
 .env
 .env.*
 !.env.example
+.envrc
 *.pem
 *.key
+*.p12
+*.pfx
+*.crt
 secrets/
 credentials*.json
+.netrc
+# Streamlit secrets (keys for st.secrets)
+.streamlit/secrets.toml
+# Claude Code: personal settings and permissions (shared skills in .claude/skills stay tracked)
+.claude/settings.local.json
+CLAUDE.local.md
 
 # Python
 __pycache__/
@@ -14,8 +24,11 @@ __pycache__/
 build/
 dist/
 
-# uv / virtual env
+# uv / virtual env (uv.lock IS committed: it pins the exact dependency versions)
 .venv/
+.uv-cache/
+uv-*.log
+uv.log
 
 # Tests and tools
 .pytest_cache/
@@ -37,6 +50,14 @@ qdrant_storage/
 *.sqlite-wal
 *.sqlite-shm
 
+# GUI local state: run snapshots, run lock, GUI logs (gui_data/ also has its own .gitignore)
+gui_data/*
+!gui_data/.gitignore
+*.lock
+!uv.lock
+# PDF reports saved from the GUI (they contain filing text)
+quarterly-report-*.pdf
+
 # Metaflow local runs
 .metaflow/
 
@@ -47,8 +68,10 @@ fastembed_cache/
 # NiceGUI saves its local storage here
 .nicegui/
 
-# Logs
+# Logs (uv, GUI, pipeline, Docker) and crash dumps
 *.log
+logs/
+nohup.out
 
 # Spec Kit working files
 .specify/

@@ -1,0 +1,61 @@
+# Quarterly Report Explainer: two front ends, each in its own container, reachable from this computer only.
+#   docker compose -f docker-compose.gui.yml up -d --build
+#   docker compose -f docker-compose.gui.yml -f docker-compose.gui.gpu.yml up -d --build   # + NVIDIA GPU panel
+# Needs on the host: Ollama (11434) and Qdrant (6333, `make qdrant-up`), and .env with EDGAR_IDENTITY.
+name: quarterly-report-explainer
+
+x-common: &common
+  image: quarterly-report-explainer:latest
+  env_file: .env
+  environment:
+    WCR_OLLAMA_URL: http://host.docker.internal:11434
+    WCR_QDRANT_URL: http://host.docker.internal:6333
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  volumes:
+    - ./gui_data:/app/gui_data                 # run snapshots, run lock, GUI logs (shared by both)
+    - ./audit.sqlite:/app/audit.sqlite         # append-only audit log (pipeline writes, History reads)
+    - ./config:/app/config:ro
+    - ./.cache:/app/.cache                     # fastembed model cache
+  restart: unless-stopped
+
+services:
+  streamlit:
+    <<: *common
+    container_name: quarterly-report-explainer-streamlit
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.gui
+      args:
+        APP: streamlit
+    environment:
+      APP: streamlit
+      WCR_OLLAMA_URL: http://host.docker.internal:11434
+      WCR_QDRANT_URL: http://host.docker.internal:6333
+    ports:
+      - "127.0.0.1:8501:8501"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8501/_stcore/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  nicegui:
+    <<: *common
+    container_name: quarterly-report-explainer-nicegui
+    environment:
+      APP: nicegui
+      WCR_OLLAMA_URL: http://host.docker.internal:11434
+      WCR_QDRANT_URL: http://host.docker.internal:6333
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      streamlit:
+        condition: service_started          # reuse the image the streamlit service builds
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
