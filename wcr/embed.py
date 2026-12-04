@@ -16,8 +16,11 @@ class Embedder:
         emb.similarity(vectors[0], vectors[1])   # about 0.98
     """
 
-    def __init__(self, model_name: str = "BAAI/bge-small-en-v1.5", cache_dir: str | None = None,
+    def __init__(self, model_name: str = "snowflake/snowflake-arctic-embed-xs", cache_dir: str | None = None,
                  batch_size: int = 32):
+        """
+        Default model is snowflake arctic xs
+        """
         self.model_name = model_name
         self.cache_dir = cache_dir
         # fastembed's default is 256. Attention memory grows with batch x tokens^2, so a batch
@@ -28,7 +31,7 @@ class Embedder:
     @property
     def model(self) -> TextEmbedding:
         if self._model is None:
-            # First call downloads the model (about 70 MB) and caches it.
+            # First call downloads the model (under 100 MB) and caches it.
             self._model = TextEmbedding(model_name=self.model_name, cache_dir=self.cache_dir)
         return self._model
 
