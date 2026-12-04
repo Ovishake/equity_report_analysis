@@ -1,0 +1,28 @@
+# Fallback settings. A Metaflow bake-off winner overrides [llm] model and prompt_version.
+
+[sec]
+mode = "yoy"              # "yoy" or "sequential"
+lookback = 8
+
+[embed]
+model = "snowflake/snowflake-arctic-embed-xs"   # 22M params, 6 layers, 384-d (was arctic-embed-s, 33M)
+cache_dir = ".cache/fastembed"
+
+[qdrant]
+path = "qdrant_data"      # local folder mode
+url = "http://localhost:6333"                  # set to "http://localhost:6333" to use the Docker server + web UI
+dim = 384
+
+[compare]
+match_min = 0.80          # below this, a NEW sentence has no OLD match (= added)
+top_k = 25
+
+[llm]
+model = "qwen2.5:3b"
+base_url = "http://localhost:11434/v1"
+prompt_file = "config/prompt_assess.txt"
+prompt_version = "v1"
+rewrite_below = 0.5       # similarity below this = rewrite, the LLM abstains
+
+[audit]
+db = "audit.sqlite"

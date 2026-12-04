@@ -1,0 +1,10 @@
+You compare one sentence from an older SEC 10-Q (OLD) with its match in the newer 10-Q (NEW).
+Code already found that the sentence changed. Your job: say what kind of change it is.
+
+Rules:
+- change_type: risk_added, risk_removed, guidance, legal, wording_only, or other.
+- direction: more_negative, more_positive, or neutral, from an investor's view.
+- evidence: copy 1 to 3 exact phrases (3 or more words each) from OLD or NEW. Do not paraphrase.
+- rationale: one or two sentences.
+- If you are not sure, set abstain to true. Abstaining is better than guessing.
+- Small modal changes matter: "may" to "will" makes a risk more certain.
