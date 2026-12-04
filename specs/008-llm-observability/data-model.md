@@ -6,7 +6,7 @@ No database tables are added or changed. These entities exist only in memory and
 
 | Field | Source | Type | Default | Rule |
 |-------|--------|------|---------|------|
-| enabled | `WCR_TRACING` + keys present | bool | true if both keys are set | False when either key is missing, or when `WCR_TRACING` is `0` or `false` |
+| enabled | `WCR_TRACING`, `LANGFUSE_TRACING_ENABLED` + keys present | bool | true if both keys are set | False when either key is missing (empty counts as missing), when `WCR_TRACING` is `0` or `false`, or when `LANGFUSE_TRACING_ENABLED` is `false` |
 | capture_content | `WCR_TRACE_CONTENT` | bool | false | Only `1` or `true` (any case) turns it on |
 | public_key | `LANGFUSE_PUBLIC_KEY` | str, secret | none | Never logged |
 | secret_key | `LANGFUSE_SECRET_KEY` | str, secret | none | Never logged |

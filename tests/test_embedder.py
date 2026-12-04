@@ -27,7 +27,9 @@ def test_similarity_unrelated_vectors_is_zero():
 
 @pytest.fixture(scope="module")
 def emb():
-    return Embedder()   # one download for all tests below
+    # Same cache as the pipeline (config/default.toml): the model is already downloaded there,
+    # so no HTTPS call is needed (HTTPS is intercepted on this machine).
+    return Embedder(cache_dir=".cache/fastembed")
 
 
 @pytest.mark.integration

@@ -28,6 +28,13 @@
 2. **Expect**: generations now show the prompt and answer, and `wcr.assess` shows the rationale and
    evidence.
 
+## Scenario 3b: switches only in `.env` (SC-003)
+
+1. Set `WCR_TRACING=0` (or `LANGFUSE_TRACING_ENABLED=false`) with the keys still in `.env`. Run again.
+2. **Expect**: no new trace in Langfuse and no tracing log lines.
+3. Remove the switch and set `LANGFUSE_TRACING_ENVIRONMENT=dev`. Run again.
+4. **Expect**: the new trace shows environment `dev`. No code was edited.
+
 ## Scenario 4: Langfuse down (FR-008)
 
 1. Stop Langfuse and keep the keys. Run again.
@@ -36,6 +43,13 @@
 ## Scenario 5: offline unit tests (FR-012)
 
 `uv run pytest -q tests/test_tracing.py`. It needs no network, no Ollama and no Langfuse.
+
+## Security checks done in tests
+
+`tests/test_tracing.py` proves, offline, that with content off no span attribute contains filing
+text (also through a real `LlmAssessor` + pydantic-ai agent with a retry), that exception messages
+never reach spans, that `repr(TracingSettings)` hides keys and URL credentials, and that a dead
+server gives exactly one warning.
 
 ## Known limits
 

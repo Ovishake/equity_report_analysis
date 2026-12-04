@@ -1,5 +1,5 @@
 """End to end with fakes: no SEC, no model download, no Ollama."""
-from wcr.assess import abstain
+from wcr.assess import LlmAssessor
 from wcr.audit import AuditLog
 from wcr.compare import Comparer
 from wcr.main import Pipeline, load_settings
@@ -21,7 +21,7 @@ class FakeAssessor:
         if c.signal_changed:
             return Assessment(change_type="risk_added", direction="more_negative",
                               evidence=("will face supply delays",), rationale="may to will")
-        return abstain("not sure")
+        return LlmAssessor.abstain("not sure")
 
 
 def test_pipeline_runs_end_to_end_and_audits(tmp_path):

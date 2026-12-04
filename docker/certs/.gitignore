@@ -1,0 +1,4 @@
+# Extra root CA certificates for machines whose HTTPS is intercepted (antivirus, proxy).
+# Put PEM files named *.crt here; the GUI image trusts them. They are machine-specific: never commit.
+*
+!.gitignore

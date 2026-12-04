@@ -1,0 +1,35 @@
+# Settings for the Quarterly Report Explainer GUI (wcr/gui). Pipeline settings stay in default.toml.
+# Env overrides: WCR_OLLAMA_URL, WCR_QDRANT_URL, WCR_GUI_DATA_DIR (see specs/009-.../contracts/config-gui.md).
+
+[app]
+title = "Quarterly Report Explainer"
+subtitle = "What changed between two 10-Q filings"
+
+[ports]
+streamlit = 8501
+nicegui = 8080
+
+[models]
+default_llm = "qwen2.5:3b"          # falls back to the first installed model
+default_embed = "snowflake/snowflake-arctic-embed-xs"
+embed_options = [
+  "snowflake/snowflake-arctic-embed-xs",
+  "snowflake/snowflake-arctic-embed-s",
+  "BAAI/bge-small-en-v1.5",
+  "sentence-transformers/all-MiniLM-L6-v2",
+]
+
+[paths]
+runs_db = "gui_data/runs.sqlite"
+run_lock = "gui_data/run.lock"
+log_dir = "gui_data/logs"
+audit_db = "audit.sqlite"
+pipeline_config = "config/default.toml"
+
+[services]
+ollama_url = "http://localhost:11434"
+qdrant_url = "http://localhost:6333"   # empty = Qdrant local folder mode (default.toml [qdrant] path)
+
+[run]
+stale_lock_hours = 2
+activity_lines = 200                   # recent log lines kept for the on-screen activity log

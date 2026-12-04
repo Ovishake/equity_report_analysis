@@ -1,0 +1,3 @@
+# Run snapshots, lock file and GUI logs are local state: never commit them.
+*
+!.gitignore

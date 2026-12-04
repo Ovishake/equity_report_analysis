@@ -91,6 +91,11 @@ python-dotenv 1.2.4.
    `candidate=...` and `bakeoff=...` when it is built (spec 004). Nothing more is done here.
 5. **Second entry point**: tracing only works through `wcr.traced_main`. `wcr.main` stays
    untraced until it may be edited (plan Complexity Tracking).
+7. **Langfuse going down mid-run**: the start-up check gives one `tracing disabled` warning. If
+   the server dies after start-up, the Langfuse SDK's background exporter may log its own export
+   errors (logger `langfuse`). The run and its results are not affected.
+8. **Exception messages**: when an assessment or run raises, only the exception type is put on
+   the span; the message (which may quote filing text) is not recorded.
 6. **Hosted Langfuse**: setting `LANGFUSE_BASE_URL` to a cloud host sends metadata, and content
    if enabled, off the machine.
 
@@ -103,3 +108,21 @@ python-dotenv 1.2.4.
   the existing `tests/test_pipeline.py`.
 - **Rationale**: Principle VII. Langfuse 5.2 accepts `span_exporter` and `tracer_provider` in
   its constructor, so tests need no server.
+
+## R8. Configuring Langfuse from `.env` (re-plan, 2026-12-03)
+
+- **Decision**: `.env` is the only place a developer configures Langfuse. `TracingSettings.from_env`
+  reads the keys, address and our two switches. Every other Langfuse option is left to the SDK,
+  which reads its own `LANGFUSE_*` variables (checked in the installed 5.2.0 source:
+  `LANGFUSE_SAMPLE_RATE`, `LANGFUSE_TIMEOUT`, `LANGFUSE_FLUSH_AT`, `LANGFUSE_FLUSH_INTERVAL`,
+  `LANGFUSE_RELEASE`, `LANGFUSE_DEBUG`, `LANGFUSE_TRACING_ENVIRONMENT`, `LANGFUSE_HOST`,
+  `LANGFUSE_TRACING_ENABLED`). The tracked template is the existing `.env.example`, with keys
+  appended.
+- **Rationale**: meets the user request and SC-003 (no code change to switch or tune tracing).
+  Passing SDK variables through keeps `wcr/tracing.py` small (Principle IX) and stays correct as
+  the SDK adds options. `LANGFUSE_TRACING_ENABLED=false` is honoured by us too, so the SDK switch
+  never leaves pydantic-ai instrumented with nowhere to send spans.
+- **Alternatives considered**: a `WCR_LANGFUSE_*` prefix for every option (duplicates the SDK and
+  confuses readers of the Langfuse docs); a `[tracing]` table in `config/default.toml` (edits an
+  existing file, and keys must not live there); a separate `.env.langfuse.example` (ignored by
+  `.gitignore`'s `.env.*` rule).
