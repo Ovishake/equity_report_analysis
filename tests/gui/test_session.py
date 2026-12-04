@@ -1,5 +1,6 @@
 """RunSession with a fake pipeline: no SEC, no models, no Ollama."""
 import logging
+import os
 import threading
 import time
 
@@ -182,6 +183,30 @@ def test_stale_lock_is_ignored(tmp_path):
     session.start(req())
     session.wait(5)
     assert session.view().status == "completed"
+
+
+def test_lock_of_killed_run_is_taken_over(tmp_path):
+    """A container restarted mid-run leaves its lock behind; no heartbeat means it is dead."""
+    session, _ = make(tmp_path)
+    lock = tmp_path / "run.lock"
+    lock.write_text(str(time.time() - 300))           # started 5 minutes ago, well under the 2-hour limit
+    old = time.time() - 120
+    os.utime(lock, (old, old))                         # last heartbeat 2 minutes ago
+    session.start(req())
+    session.wait(5)
+    assert session.view().status == "completed"
+
+
+def test_heartbeat_keeps_a_long_run_locked(tmp_path):
+    path = tmp_path / "run.lock"
+    owner = RunLock(str(path), heartbeat_s=0.05, dead_after_s=0.5)
+    other = RunLock(str(path), heartbeat_s=0.05, dead_after_s=0.5)
+    assert owner.acquire()
+    time.sleep(1.0)                                    # longer than dead_after_s: only the heartbeat saves it
+    assert not other.acquire()
+    owner.release()
+    assert other.acquire()
+    other.release()
 
 
 def test_failure_is_friendly_and_not_saved(tmp_path):

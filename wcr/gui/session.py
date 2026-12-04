@@ -111,12 +111,21 @@ class RunView:
 
 
 class RunLock:
-    """One run at a time across processes (both containers share gui_data/)."""
+    """One run at a time across processes (both containers share gui_data/).
 
-    def __init__(self, path: str, stale_after_s: float = 7200, clock: Callable[[], float] = time.time):
+    The file holds the start time; its modified time is a heartbeat, refreshed every `heartbeat_s`
+    while the run is alive. A process killed mid-run (container restart, crash) stops the heartbeat,
+    so its lock is taken over after `dead_after_s` instead of blocking runs for `stale_after_s`.
+    """
+
+    def __init__(self, path: str, stale_after_s: float = 7200, clock: Callable[[], float] = time.time,
+                 heartbeat_s: float = 15, dead_after_s: float = 90):
         self.path = Path(path)
         self.stale_after_s = stale_after_s
         self.clock = clock
+        self.heartbeat_s = heartbeat_s
+        self.dead_after_s = dead_after_s
+        self._beat_stop: threading.Event | None = None
 
     def acquire(self) -> bool:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -124,24 +133,47 @@ class RunLock:
             try:
                 fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             except FileExistsError:
-                if self._stale():
-                    log.warning("stale run lock removed", extra={"reason": "older than limit"})
+                reason = self._stale()
+                if reason:
+                    log.warning("stale run lock removed", extra={"reason": reason})
                     self.path.unlink(missing_ok=True)
                     continue
                 return False
             with os.fdopen(fd, "w") as f:
                 f.write(str(self.clock()))
+            self._start_heartbeat()
             return True
         return False
 
-    def _stale(self) -> bool:
+    def _stale(self) -> str | None:
+        """Why the existing lock may be removed, or None if its run still looks alive."""
         try:
             started = float(self.path.read_text().strip() or 0)
+            beat = self.path.stat().st_mtime
         except (OSError, ValueError):
-            return True
-        return self.clock() - started > self.stale_after_s
+            return "unreadable"
+        now = self.clock()
+        if now - started > self.stale_after_s:
+            return "older than limit"
+        if now - beat > self.dead_after_s:
+            return "no heartbeat"
+        return None
+
+    def _start_heartbeat(self) -> None:
+        stop = self._beat_stop = threading.Event()
+
+        def beat() -> None:
+            while not stop.wait(self.heartbeat_s):
+                try:
+                    os.utime(self.path)
+                except OSError:          # released, or the folder went away
+                    return
+        threading.Thread(target=beat, name="qre-lock-heartbeat", daemon=True).start()
 
     def release(self) -> None:
+        if self._beat_stop is not None:
+            self._beat_stop.set()
+            self._beat_stop = None
         self.path.unlink(missing_ok=True)
 
 

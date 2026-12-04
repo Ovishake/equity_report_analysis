@@ -69,7 +69,7 @@ snapshot saved, history opened, PDF saved, stop / unload, GPU detection.
 | File | What |
 |---|---|
 | `gui_data/runs.sqlite` | one immutable snapshot per completed or cancelled GUI run (UPDATE/DELETE blocked) |
-| `gui_data/run.lock` | one run at a time across both containers (stale after 2 hours) |
+| `gui_data/run.lock` | one run at a time across both containers (heartbeat every 15 s; a lock with no heartbeat for 90 s, e.g. from a container killed mid-run, is taken over; hard limit 2 hours) |
 | `audit.sqlite` | the pipeline's append-only audit log; the GUI reads older runs from it read-only |
 | Qdrant `sentences` | vectors of the default embedding model; other models use `sentences__<model>` |
 

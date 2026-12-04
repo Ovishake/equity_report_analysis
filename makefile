@@ -131,9 +131,11 @@ gui-up: qdrant-up pull audit.sqlite
 	@echo "NiceGUI:   http://localhost:8080"
 
 # Stop everything gui-up started (Ollama is left running; use stop-all for that).
+# With the containers gone no run can be active, so a lock left by a run killed mid-way is removed.
 gui-down:
 	-$(COMPOSE) down
 	-docker stop qdrant
+	-uv run python -c "import pathlib; pathlib.Path('gui_data/run.lock').unlink(missing_ok=True)"
 
 gui-restart: gui-down gui-up
 
