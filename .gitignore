@@ -50,6 +50,9 @@ fastembed_cache/
 # Logs
 *.log
 
+# Spec Kit working files
+.specify/
+
 # IDE and OS
 .vscode/
 .idea/

@@ -5,7 +5,7 @@ mode = "yoy"              # "yoy" or "sequential"
 lookback = 8
 
 [embed]
-model = "snowflake/snowflake-arctic-embed-s"
+model = "snowflake/snowflake-arctic-embed-xs"   # 22M params, 6 layers, 384-d (was arctic-embed-s, 33M)
 cache_dir = ".cache/fastembed"
 
 [qdrant]
